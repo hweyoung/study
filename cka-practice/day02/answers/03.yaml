@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: database-headless
+  namespace: day02
+  labels:
+    app: database
+spec:
+  ports:
+  - port: 6379
+    name: web
+  clusterIP: None
+  selector:
+    app: database
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: database
+  namespace: day02
+spec:
+  selector:
+    matchLabels:
+      app: database
+  replicas: 2
+  template:
+    metadata:
+      labels:
+        app: database
+    spec:
+      containers:
+      - name: redis
+        image: redis:7-alpine
+        ports:
+        - containerPort: 6379
+
+# curl database-headless.day02.svc.cluster.local

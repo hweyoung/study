@@ -1,0 +1,12 @@
+# 이것도 어떻게 하라는건지 잘 모르겠네...
+apiVersion: v1
+kind: Pod
+metadata:
+  name: dns-check
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.14.2
+    ports:
+    - containerPort: 80
+---
