@@ -25,13 +25,40 @@ spec:
   policyTypes:
   - Egress
   egress:
+  # 1) DNS → kube-system의 CoreDNS
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:                 # 앞에 '-' 없음 → 위 namespaceSelector와 AND
+        matchLabels:
+          k8s-app: kube-dns
+    ports:
+    - protocol: UDP
+      port: 53
+    - protocol: TCP
+      port: 53
+  # 2) backend:80
   - to:
     - podSelector:
         matchLabels:
           app: backend
     ports:
     - protocol: TCP
-      port: 53
-    - protocol: UDP
-      port: 53
+      port: 80
+    
 
+
+# ----
+# (TEST)
+# BIP=$(kubectl -n day02 get pod backend -o jsonpath='{.status.podIP}')
+# kubectl -n day02 exec restricted-client -- nslookup kubernetes.default.svc.cluster.local
+# kubectl -n day02 exec restricted-client -- nslookup 10.96.0.10:53
+# kubectl -n day02 exec restricted-client -- wget -qO- -T 3 http://$BIP
+# kubectl -n day02 exec restricted-client -- wget -qO- -T 3 http://example.com
+
+# 헷갈리는 경우 아래처럼
+# kubectl explain networkpolicy.spec.egress.to
+# kubectl explain networkpolicy.spec.egress.ports.port      # <IntOrString> → 값 하나
+# kubectl -n kube-system get pods --show-labels | grep dns  # 실제 CoreDNS 라벨
+# kubectl get ns kube-system --show-labels                  # kubernetes.io/metadata.name 라벨
