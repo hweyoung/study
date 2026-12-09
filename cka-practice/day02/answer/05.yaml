@@ -1,0 +1,98 @@
+# 1. namespace 생성
+# k create ns trusted
+# k create ns untrusted
+# k create ns application
+
+# 2. namespace label
+# $ kubectl label --overwrite ns trusted access=allowed
+
+---
+# 3. Pod 
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api
+  namespace: application
+  labels:
+    app: api
+spec:
+  containers:
+  - name: container
+    image: nginx:alpine
+    ports:
+    - containerPort: 80
+---
+# (Test) namespace : trusted
+apiVersion: v1
+kind: Pod
+metadata:
+  name: trusted
+  namespace: trusted
+  labels:
+    app: trusted
+spec:
+  containers:
+  - name: container
+    image: busybox:1.36
+    command: ['sh', '-c', 'sleep 3600']
+---
+# (Test) namespace: untrusted
+apiVersion: v1
+kind: Pod
+metadata:
+  name: untrusted
+  namespace: untrusted
+  labels:
+    app: untrusted
+spec:
+  containers:
+  - name: container
+    image: busybox:1.36
+    command: ['sh', '-c', 'sleep 3600']
+---
+# (Test) namespace: application
+apiVersion: v1
+kind: Pod
+metadata:
+  name: application
+  namespace: application
+  labels:
+    app: application
+spec:
+  containers:
+  - name: container
+    image: busybox:1.36
+    command: ['sh', '-c', 'sleep 3600']
+---
+# 4. NetworkPolicy
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-trusted
+  namespace: application
+spec:
+  podSelector:
+    matchLabels:
+      app: api
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          access: allowed
+        matchExpressions:
+        - key: namespace
+          operator: In
+          values: ["application"]
+    ports:
+    - protocol: TCP
+      port: 80
+
+
+# ---
+# TEST
+# BIP=$(kubectl -n application get pod api -o jsonpath='{.status.podIP}')
+# kubectl -n trusted exec trusted -- wget -qO- -T 3 http://$BIP
+# kubectl -n untrusted exec untrusted -- wget -qO- -T 3 http://$BIP
+# kubectl -n application exec application -- wget -qO- -T 3 http://$BIP

@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend
+  namespace: day02
+  labels:
+    app: frontend
+spec:
+  containers:
+  - name: container
+    image: busybox:1.36
+    command: ['sh', '-c', 'sleep 3600']
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: backend
+  namespace: day02
+  labels:
+    app: backend
+spec:
+  containers:
+  - name: container
+    image: nginx:alpine
+    ports:
+    - containerPort: 80
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: test-client
+  namespace: day02
+  labels:
+    app: test
+spec:
+  containers:
+  - name: container
+    image: busybox:1.36
+    command: ['sh', '-c', 'sleep 3600']
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend
+  namespace: day02
+spec:
+  podSelector:
+    matchLabels:
+      app: backend
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: frontend
+    ports:
+    - protocol: TCP
+      port: 80
+
+# $ BIP=$(kubectl -n day02 get pod backend -o jsonpath='{.status.podIP}')
+# $ kubectl -n day02 exec frontend -- wget -qO- -T 3 http://$BIP
+#   <title>Welcome to nginx!</title>
+# $ kubectl -n day02 exec test-client -- wget -qO- -T 3 http://$BIP
+#   wget: download timed out
+#   command terminated with exit code 1

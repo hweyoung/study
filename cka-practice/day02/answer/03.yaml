@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: database-headless
+  namespace: day02
+  labels:
+    app: database
+spec:
+  ports:
+  - port: 6379
+    name: redis
+  clusterIP: None
+  selector:
+    app: database
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: database
+  namespace: day02
+spec:
+  selector:
+    matchLabels:
+      app: database
+  replicas: 2
+  template:
+    metadata:
+      labels:
+        app: database
+    spec:
+      containers:
+      - name: nginx
+        image: redis:7-alpine
+        ports:
+        - containerPort: 6379
+
+# ---
+# NAME             READY   STATUS             RESTARTS      AGE
+# pod/database-0   1/1     Running            0             16s
+# pod/database-1   1/1     Running            0             13s
+
+# NAME                        TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)           AGE
+# service/database-headless   ClusterIP   None            <none>        6379/TCP          16s
+
+# NAME                        READY   AGE
+# statefulset.apps/database   2/2     16s
+
+## ERROR
+# nslookup database-1.database-headless.day02.svc.cluster.local
+# Server:         8.8.8.8
+# Address:        8.8.8.8#53
+
+# ** server can't find database-1.database-headless.day02.svc.cluster.local: NXDOMAIN
