@@ -1,4 +1,7 @@
 namespace: dev
 namePrefix: dev-
 resources:
-- deployment.yaml
+- ../../base
+
+patches:
+- path: patch-deployment.yaml

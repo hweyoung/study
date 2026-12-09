@@ -1,4 +1,7 @@
 namespace: prod
 namePrefix: prod-
 resources:
-- deployment.yaml
+- ../../base
+
+patches:
+- path: patch-deployment.yaml
