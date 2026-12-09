@@ -1,0 +1,16 @@
+
+
+
+
+
+# ---
+$ k get sa,clusterrole,rolebinding -n day03 
+NAME                           AGE
+serviceaccount/monitoring-sa   30s
+
+NAME                                                                                                          CREATED AT
+clusterrole.rbac.authorization.k8s.io/monitoring-reader                                                       2026-12-09T06:35:48Z
+
+
+NAME                                                              ROLE                     AGE
+rolebinding.rbac.authorization.k8s.io/monitoring-reader-binding   Role/monitoring-reader   30s

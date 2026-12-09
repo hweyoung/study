@@ -1,0 +1,4 @@
+namespace: dev
+namePrefix: dev-
+resources:
+- deployment.yaml

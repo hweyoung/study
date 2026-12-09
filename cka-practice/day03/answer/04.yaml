@@ -1,0 +1,48 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: developer
+  namespace: day03
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: day03
+  name: pod-reader
+rules:
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: [""]
+  resources: ["pods/log"]
+  verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: developer-pod-reader
+  namespace: day03
+subjects:
+- kind: User
+  name: developer 
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role 
+  name: pod-reader 
+  apiGroup: rbac.authorization.k8s.io
+
+
+
+
+
+# NAME                       AGE
+# serviceaccount/developer   11s
+
+# NAME                                            CREATED AT
+# role.rbac.authorization.k8s.io/developer-role   2026-12-09T06:13:39Z
+
+# NAME                                                           ROLE                  AGE
+# rolebinding.rbac.authorization.k8s.io/developer-role-binding   Role/developer-role   11s
+
+# k auth can-i --as developer get pods/logs -n day03 # yes
+# k auth can-i --as developer create pods -n day03 # no

@@ -1,0 +1,4 @@
+namespace: prod
+namePrefix: prod-
+resources:
+- deployment.yaml
