@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: expand-pvc
+  namespace: day03
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  storageClassName: fast-expand
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: expand-pod
+  namespace: day03
+spec:
+  volumes:
+    - name: expand-pvc
+      persistentVolumeClaim:
+        claimName: expand-pvc
+  containers:
+    - name: task-pv-container
+      image: nginx
+      ports:
+        - containerPort: 80
+      volumeMounts:
+        - mountPath: "/usr/share/nginx/html"
+          name: expand-pvc
+
+
+# ---
+# NAME                   PROVISIONER                    RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+# fast-expand            local.csi.openebs.io           Delete          WaitForFirstConsumer   true                   45m
+
+# NAME                                               PROVISIONER                    RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+# storageclass.storage.k8s.io/fast-expand            local.csi.openebs.io           Delete          WaitForFirstConsumer   true                   55m
+
+# NAME                               STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS    VOLUMEATTRIBUTESCLASS   AGE
+# persistentvolumeclaim/expand-pvc   Bound    pvc-49febc1c-b745-4299-915a-c86a15a20495   1Gi        RWO            fast-expand     <unset>                 10s
+
+# NAME             READY   STATUS    RESTARTS   AGE
+# pod/expand-pod   1/1     Running   0          10s

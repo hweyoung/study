@@ -1,0 +1,60 @@
+# PV
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: app-pv
+  namespace: day03
+spec:
+  capacity:
+    storage: 2Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
+  hostPath:
+    path: "/mnt/cka/app-data"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: app-pvc
+  namespace: day03
+spec:
+  storageClassName: manual
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app-pod
+  namespace: day03
+spec:
+  volumes:
+    - name: app-pvc
+      persistentVolumeClaim:
+        claimName: app-pvc
+  containers:
+    - name: task-pv-container
+      image: nginx
+      ports:
+        - containerPort: 80
+      volumeMounts:
+        - mountPath: "/data"
+          name: app-pvc
+
+# ---
+# NAME                                               PROVISIONER                    RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+# storageclass.storage.k8s.io/local-path (default)   rancher.io/local-path          Delete          WaitForFirstConsumer   false                  3d16h
+
+# NAME            READY   STATUS    RESTARTS   AGE
+# pod/app-pod     1/1     Running   0          9m6s
+
+# NAME                              STATUS   VOLUME     CAPACITY   ACCESS MODES   STORAGECLASS    VOLUMEATTRIBUTESCLASS   AGE
+# persistentvolumeclaim/app-pvc     Bound    app-pv     2Gi        RWO            manual          <unset>                 9m6s
+
+# NAME                        CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM             STORAGECLASS    VOLUMEATTRIBUTESCLASS   REASON   AGE
+# persistentvolume/app-pv     2Gi        RWO            Retain           Bound    day03/app-pvc     manual          <unset>                          9m6s
